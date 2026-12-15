@@ -23,84 +23,45 @@ Instead of traditional ML (XGBoost, logistic regression), we built a custom neur
 ## 📁 Project Structure
 
 ```
-march-madness-2026/
-├── configs/                 # Hyperparameters (YAML)
-│   └── default.yaml
-├── data/
-│   ├── raw/                 # Kaggle CSVs (download separately)
-│   ├── processed/           # Preprocessed tensors
-│   └── submissions/         # Generated submission CSVs
+March-Machine-Learning/
+├── preprocessing.py        # Kaggle CSVs → per-team, per-season game sequences
+├── team_encoder.py         # Component 1: game stats → 512-dim team embedding
+├── game_processor.py       # Component 2: GRU that updates both teams after each game
+├── attention_matchup.py    # Component 3: multi-head attention over a team's past games
+├── marchnet.py             # Full model: encoder + GRU + attention + prediction head
+├── pretrain.py             # Phase 1: pre-train on every regular-season game
+├── deep-research-report.md # Background research on the competition and methods
 ├── docs/
-│   ├── ARCHITECTURE.md      # Neural network specification
-│   ├── STRATEGY.md          # Competition strategy
-│   └── PROMPTS.md           # AI prompts used during development
-├── notebooks/               # Jupyter exploration notebooks
-├── src/
-│   ├── data/
-│   │   └── preprocessing.py # CSV → model-ready data
-│   ├── models/
-│   │   ├── team_encoder.py      # Component 1: stats → embeddings
-│   │   ├── game_processor.py    # Component 2: GRU sequential updater
-│   │   ├── attention_matchup.py # Component 3: multi-head attention
-│   │   ├── prediction_head.py   # Component 4: → win probability
-│   │   └── marchnet.py          # Full combined model
-│   ├── training/            # Training scripts
-│   └── utils/               # Helper functions
-├── tests/                   # Unit tests
-├── PROJECT_LOG.md           # Session-by-session progress
-├── requirements.txt         # Python dependencies
-└── README.md                # This file
+│   ├── ARCHITECTURE.md     # Neural network specification
+│   ├── STRATEGY.md         # Competition strategy
+│   ├── PROMPTS.md          # AI prompts used during development
+│   └── PROJECT_LOG.md      # Session-by-session progress
+├── Requirements.txt
+└── LICENSE
 ```
+
+Each model file runs a small self-check with `python <file>.py`.
 
 ---
 
 ## 🚀 Quick Start
 
-### 1. Clone and Setup
-
 ```bash
 git clone https://github.com/ai-bryguy101/March-Machine-Learning.git
 cd March-Machine-Learning
+python -m venv venv && source venv/bin/activate
+pip install -r Requirements.txt torch
 
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-### 2. Download Data
-
-Download the competition data from Kaggle and place all CSVs in `data/raw/`:
-
-```bash
-# Using Kaggle CLI (install with: pip install kaggle)
+# Kaggle data (pip install kaggle) into data/raw/
 kaggle competitions download -c march-machine-learning-mania-2026
 unzip march-machine-learning-mania-2026.zip -d data/raw/
+
+python preprocessing.py data/raw     # build season sequences
+python pretrain.py --help            # phase 1 pre-training options
 ```
 
-### 3. Preprocess Data
-
-```bash
-python -m src.data.preprocessing data/raw/
-```
-
-### 4. Train Model
-
-```bash
-# Coming soon - training scripts
-python -m src.training.pretrain --config configs/default.yaml
-python -m src.training.finetune --config configs/default.yaml
-python -m src.training.calibrate --config configs/default.yaml
-```
-
-### 5. Generate Submission
-
-```bash
-# Coming soon
-python -m src.predict.generate_submission --checkpoint best_model.pt
-```
+Fine-tuning on tournament games, calibration and submission scripts are in
+open pull request #1.
 
 ---
 
@@ -156,13 +117,14 @@ python -m src.predict.generate_submission --checkpoint best_model.pt
 
 ## 📈 Progress
 
-See `PROJECT_LOG.md` for detailed session-by-session notes.
+See `docs/PROJECT_LOG.md` for detailed session-by-session notes.
 
 **Current Status:**
 - ✅ Architecture designed
 - ✅ Core components implemented (Encoder, GRU, Attention, Head)
 - ✅ Preprocessing pipeline
-- 🔲 Training loops
+- ✅ Phase 1 pre-training script
+- 🔲 Fine-tuning and calibration (open pull request #1)
 - 🔲 Validation on Stage 1
 - 🔲 Generate Stage 2 submission
 
@@ -180,4 +142,4 @@ This project uses AI assistance for development. All tools meet the competition'
 
 ## 📄 License
 
-Competition data is CC-BY 4.0. Code is MIT licensed.
+Competition data is CC-BY 4.0. Code is MIT licensed (see `LICENSE`).
