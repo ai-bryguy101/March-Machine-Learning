@@ -15,7 +15,7 @@ jupyter>=1.0
 notebook>=7.0
 
 # Model evaluation & tuning
-xgboost>=2.0          # Gradient boosting (baseline comparison)
+xgboost>=3.4.1          # Gradient boosting (baseline comparison)
 lightgbm>=4.0         # Another gradient boosting option
 
 # Utilities
